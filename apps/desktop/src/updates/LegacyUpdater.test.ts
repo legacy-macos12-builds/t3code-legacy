@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Isolated signing and filesystem fixtures for the native updater.
+// oxlint-disable effecttsgo/node-builtin-import -- Isolated signing and filesystem fixtures for the native updater.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
@@ -57,7 +57,7 @@ describe("legacy in-app updater", () => {
     updater.on("update-available", available);
     await updater.checkForUpdates();
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      "https://github.com/amstel8/t3code-legacy/releases/latest/download/legacy-update.json",
+      "https://github.com/legacy-macos12-builds/t3code-legacy/releases/latest/download/legacy-update.json",
     );
     expect(available).toHaveBeenCalledWith(manifest);
   });

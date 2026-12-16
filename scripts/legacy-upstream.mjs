@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import * as NodeChildProcess from "node:child_process";
 import * as NodePath from "node:path";
+import * as NodeFS from "node:fs";
 import * as NodeURL from "node:url";
 
 const root = NodePath.resolve(NodePath.dirname(NodeURL.fileURLToPath(import.meta.url)), "..");
@@ -18,15 +19,22 @@ const version = tag.slice(1);
 const projectRoot = NodePath.dirname(
   NodePath.resolve(root, run(["git", "rev-parse", "--git-common-dir"])),
 );
-const workspace = NodePath.join(projectRoot, ".worktrees", `release-${version}`);
+const buildVolume = "/Volumes/Kingston 480";
+const workspace = NodePath.join(buildVolume, "workspaces", "t3code", version, "source");
+const workspaceLink = NodePath.join(projectRoot, ".worktrees", `release-${version}`);
 if (mode === "check") {
   console.log(
     JSON.stringify({ upstream: release.tag_name, url: release.html_url, workspace }, null, 2),
   );
 } else if (mode === "prepare") {
   if (run(["git", "status", "--porcelain"])) throw new Error("Start from a clean fork checkout.");
+  if (!run(["/sbin/mount"]).includes(` on ${buildVolume} (`))
+    throw new Error(`Build volume is not mounted: ${buildVolume}`);
+  NodeFS.mkdirSync(NodePath.dirname(workspace), { recursive: true });
   run(["git", "fetch", "--no-tags", "upstream", `refs/tags/${tag}:refs/tags/${tag}`]);
   run(["git", "worktree", "add", workspace, "-b", `legacy/release-${version}`, "HEAD"]);
+  NodeFS.mkdirSync(NodePath.dirname(workspaceLink), { recursive: true });
+  NodeFS.symlinkSync(workspace, workspaceLink, "dir");
   const merge = NodeChildProcess.spawnSync("git", ["merge", "--no-commit", "--no-ff", tag], {
     cwd: workspace,
     stdio: "inherit",
@@ -63,7 +71,7 @@ if (mode === "check") {
       "create",
       `v${version}-macos12`,
       "--repo",
-      "amstel8/t3code-legacy",
+      "legacy-macos12-builds/t3code-legacy",
       "--draft",
       "--target",
       head,

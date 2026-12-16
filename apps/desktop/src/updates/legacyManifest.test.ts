@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Isolated signing and filesystem fixtures for the native updater.
+// oxlint-disable effecttsgo/node-builtin-import -- Isolated signing and filesystem fixtures for the native updater.
 import * as NodeCrypto from "node:crypto";
 import { describe, expect, it } from "vite-plus/test";
 import { decodeLegacyManifest, isNewerLegacyVersion } from "./legacyManifest.ts";

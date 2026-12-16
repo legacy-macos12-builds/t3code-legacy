@@ -1,7 +1,7 @@
 > [!IMPORTANT]
 > **This is a fork for Intel Macs on macOS 12 Monterey**, including older Macs
 > without AVX or Metal. Download builds from
-> [this repository's releases](https://github.com/amstel8/t3code-legacy/releases).
+> [this repository's releases](https://github.com/legacy-macos12-builds/t3code-legacy/releases).
 >
 > The canonical project and its documentation are at
 > [pingdotgg/t3code](https://github.com/pingdotgg/t3code). Upstream installers
@@ -13,8 +13,8 @@ Older builds need one manual installation to enable this updater.
 
 ## Monterey and OpenGL support
 
-This fork uses our **custom Electron 45.6.1 / Chromium 156 build for macOS 12**,
-from [legacy-brave-electron-opengl](https://github.com/amstel8/legacy-brave-electron-opengl/releases/tag/electron-v45.6.1-macos12-x64).
+This fork uses our **custom Electron 45.7.0 / Chromium 156 build for macOS 12**,
+from [legacy-brave-electron-opengl](https://github.com/legacy-macos12-builds/electron/releases/tag/electron-v45.7.0-macos12-x64).
 It replaces the earlier Electron 43.x pin.
 
 On Macs without a Metal device, the runtime automatically selects **ANGLE OpenGL**.
@@ -42,7 +42,7 @@ version would still select incompatible stock binaries.
 ## Installing
 
 Download the `T3-Code-<version>-x64.zip` asset from
-[releases](https://github.com/amstel8/t3code-legacy/releases), verify it with the
+[releases](https://github.com/legacy-macos12-builds/t3code-legacy/releases), verify it with the
 attached `SHA256SUMS.txt`, and extract it. Quit the previous T3 Code before
 copying **T3 Code (Beta).app** to `/Applications`.
 
@@ -59,10 +59,10 @@ cannot read SVG on Monterey. Server data lives outside the app bundle in
 
 ## Updating and rebuilding
 
-The current upstream baseline is **v0.1.15**. See [FORK.md](FORK.md) for the
+The current upstream baseline is **v0.1.16**. See [FORK.md](FORK.md) for the
 compatibility differences, regression checks and merge procedure to preserve them.
 
-`origin` is `amstel8/t3code-legacy`; `upstream` is `pingdotgg/t3code`.
+`origin` is `legacy-macos12-builds/t3code-legacy`; `upstream` is `pingdotgg/t3code`.
 Merge the desired upstream release tag, retain our custom Electron version and
 OpenCode cold-start deadline when resolving conflicts, then run:
 
@@ -134,6 +134,8 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 | Arch Linux     | `yay -S t3code-bin`                                                  |
 | Nix            | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`         |
 | Debian, Ubuntu | `.deb` from [Releases](https://github.com/pingdotgg/t3code/releases) |
+
+If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
 
 ### Command line
 

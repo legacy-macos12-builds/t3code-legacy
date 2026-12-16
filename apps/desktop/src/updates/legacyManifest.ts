@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Ed25519 verification is the native release trust boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- Ed25519 verification is the native release trust boundary.
 import * as NodeCrypto from "node:crypto";
 
 export interface LegacyManifest {

@@ -103,7 +103,7 @@ if (mode === "init-key") {
       arch: "x64",
       minOS: "12.0",
       sourceCommit: run("git", "rev-parse", "HEAD"),
-      releaseNotes: `T3 Code ${version} for macOS 12 Intel. Custom Electron ${desktop.dependencies.electron}, Metal and automatic OpenGL. Updates from amstel8/t3code-legacy.`,
+      releaseNotes: `T3 Code ${version} for macOS 12 Intel. Custom Electron ${desktop.dependencies.electron}, Metal and automatic OpenGL. Updates from legacy-macos12-builds/t3code-legacy.`,
     }),
   );
   const signature = NodeCrypto.sign(null, payload, privateKey);

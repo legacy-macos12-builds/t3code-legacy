@@ -1,7 +1,7 @@
 # Legacy Monterey fork
 
-Upstream baseline: **`pingdotgg/t3code` tag `v0.1.15`**.
-Our default branch is `main`; `origin` is `amstel8/t3code-legacy` and `upstream`
+Upstream baseline: **`pingdotgg/t3code` tag `v0.1.16`**.
+Our default branch is `main`; `origin` is `legacy-macos12-builds/t3code-legacy` and `upstream`
 is `pingdotgg/t3code`. Use upstream tags and merge them; keep the fork commits
 in history rather than copying a new source snapshot over this checkout.
 
@@ -9,7 +9,7 @@ in history rather than copying a new source snapshot over this checkout.
 
 | Difference                                                                                                                        | Owner                                                                                                                         | Regression proof                                                                                     |
 | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Custom Electron 45.6.1, macOS 12 and automatic OpenGL on Macs without Metal                                                       | `apps/desktop/package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`; archive URL and checksum in `rebuild-t3code-macos12.sh` | Final app signature, Mach-O minimum OS, runtime version and GUI on real hardware                     |
+| Custom Electron 45.7.0, macOS 12 and automatic OpenGL on Macs without Metal                                                       | `apps/desktop/package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`; archive URL and checksum in `rebuild-t3code-macos12.sh` | Final app signature, Mach-O minimum OS, runtime version and GUI on real hardware                     |
 | Runtime override and Electron 45 ABI 150 (`patches/node-abi@4.33.0.patch`)                                                        | `apps/desktop/scripts/ensure-electron-runtime.mjs`, `scripts/build-desktop-artifact.ts`                                       | `scripts/build-desktop-artifact.test.ts` checks custom `electronDist` and no update feed             |
 | 60-second OpenCode 2 catalog settling deadline, plus upstream two-minute plugin activation wait                                   | `packages/provider-opencode/src/server/status.ts`                                                                             | `status.legacy.test.ts`: 45-second cold start, bounded changing/empty catalogs and slow warm refresh |
 | A successful OpenCode refresh with explicit empty options clears stale variants; partial/failed discovery retains useful metadata | `apps/server/src/provider/ProviderRegistry.ts`                                                                                | `ProviderRegistry.legacy.test.ts`: ready/empty, error/empty and missing metadata for several models  |
@@ -25,6 +25,9 @@ around a stale catalog.
 The Monterey wrapper sets `T3CODE_DESKTOP_SKIP_APPLE_SPEECH=true` to omit
 Apple's macOS 26-only speech helper from compilation and packaging. Keep the
 existing `transcribe-cpp` backend bundled.
+
+ONNX Runtime is pinned to the Monterey-tested Intel version 1.21.1; upstream
+1.31.1 omits the Intel macOS binding. Keep the CPU inference probe when updating it.
 
 ## Update to another upstream release
 
@@ -68,8 +71,9 @@ instructions; [README.md](README.md) is the download entry point.
 ## Release automation and in-app updates
 
 `node scripts/legacy-upstream.mjs check` discovers the latest stable upstream.
-`prepare [vX.Y.Z]` creates a worktree under `.worktrees/release-X.Y.Z` inside
-the main project checkout and merges without committing;
+`prepare [vX.Y.Z]` creates a worktree at
+`/Volumes/Kingston 480/workspaces/t3code/X.Y.Z/source`, links it under
+`.worktrees/release-X.Y.Z` in the project, and merges without committing;
 conflicts stop there for review. Preserve the compatibility table above, stamp
 the four release package versions, and commit the reviewed source. In that
 worktree run `build vX.Y.Z`, then `draft vX.Y.Z` to push its branch and create

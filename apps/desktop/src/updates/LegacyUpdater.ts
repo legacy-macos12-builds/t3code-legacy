@@ -1,6 +1,6 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Native EventEmitter adapter with the same Promise API as electron-updater.
-// @effect-diagnostics globalFetch:off -- Streaming downloads run at the native updater boundary outside Effect fibers.
-// @effect-diagnostics globalTimers:off -- Bound the detached helper readiness handshake before quitting Electron.
+// oxlint-disable effecttsgo/node-builtin-import -- Native EventEmitter adapter with the same Promise API as electron-updater.
+// oxlint-disable effecttsgo/global-fetch -- Streaming downloads run at the native updater boundary outside Effect fibers.
+// oxlint-disable effecttsgo/global-timers -- Bound the detached helper readiness handshake before quitting Electron.
 import { app } from "electron";
 import * as NodeCrypto from "node:crypto";
 import * as NodeEvents from "node:events";
@@ -16,7 +16,7 @@ import {
 } from "./legacyManifest.ts";
 
 const run = NodeUtil.promisify(NodeChildProcess.execFile);
-const repository = "amstel8/t3code-legacy";
+const repository = "legacy-macos12-builds/t3code-legacy";
 const configName = "legacy-update-config.json";
 
 export function hasLegacyUpdateConfig(resourcesPath: string): boolean {
@@ -40,7 +40,7 @@ export class LegacyUpdater extends NodeEvents.EventEmitter {
   private prepared: { directory: string; staged: string; manifest: LegacyManifest } | undefined;
 
   setFeedURL(_options: unknown): void {
-    throw new Error("This build only accepts updates from amstel8/t3code-legacy.");
+    throw new Error("This build only accepts updates from legacy-macos12-builds/t3code-legacy.");
   }
 
   async checkForUpdates(): Promise<void> {

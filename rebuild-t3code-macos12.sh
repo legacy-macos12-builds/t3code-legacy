@@ -4,10 +4,17 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
-export T3CODE_ELECTRON_DIST="${T3CODE_ELECTRON_DIST:-$HOME/.local/t3-build-tools/electron-45.6.1-macos12/dist}"
+BUILD_VOLUME="/Volumes/Kingston 480"
+if ! /sbin/mount | grep -Fq " on $BUILD_VOLUME ("; then
+  echo "!! build volume is not mounted: $BUILD_VOLUME" >&2
+  exit 1
+fi
+export TMPDIR="${T3CODE_BUILD_TMPDIR:-$BUILD_VOLUME/workspaces/t3code/tmp}/"
+mkdir -p "$TMPDIR"
+export T3CODE_ELECTRON_DIST="${T3CODE_ELECTRON_DIST:-$BUILD_VOLUME/artifacts/electron/45.7.0/dist}"
 # Pin the release and checksum together when upgrading our Electron.
-ELECTRON_URL="https://github.com/amstel8/legacy-brave-electron-opengl/releases/download/electron-v45.6.1-macos12-x64/electron-v45.6.1-macos12-darwin-x64.zip"
-ELECTRON_SHA256="1c05ebbd44db00358e74c64e4ee0e3d2806e742baaf8d6c76a73252e4bf43b59"
+ELECTRON_URL="https://github.com/legacy-macos12-builds/electron/releases/download/electron-v45.7.0-macos12-x64/electron-v45.7.0-macos12-darwin-x64.zip"
+ELECTRON_SHA256="fdcce45c88209bba6fa340bfcaacb38b917da4298f966aa62c9993d977437f03"
 if [ ! -f "$T3CODE_ELECTRON_DIST/version" ]; then
   ELECTRON_CACHE="$(dirname "$T3CODE_ELECTRON_DIST")"
   mkdir -p "$ELECTRON_CACHE"
