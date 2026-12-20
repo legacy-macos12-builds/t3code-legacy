@@ -175,11 +175,17 @@ function resetRuntime(electronDir) {
 
 export function ensureElectronRuntime() {
   // Custom Monterey builds must never fall back to the upstream macOS 13 runtime.
-  if (process.env.T3CODE_ELECTRON_DIST) {
-    const dist = NodePath.resolve(process.env.T3CODE_ELECTRON_DIST);
+  const expectedVersion = require("electron/package.json").version;
+  const isMonterey = hostPlatform === "darwin" && Number(NodeOS.release().split(".")[0]) === 21;
+  const customDist =
+    process.env.T3CODE_ELECTRON_DIST ??
+    (isMonterey
+      ? NodePath.join("/Volumes/Kingston 480/artifacts/electron", expectedVersion, "dist")
+      : undefined);
+  if (customDist) {
+    const dist = NodePath.resolve(customDist);
     const platformPath = getPlatformPath();
     const electronPath = NodePath.join(dist, platformPath);
-    const expectedVersion = require("electron/package.json").version;
     const actualVersion = NodeFS.readFileSync(NodePath.join(dist, "version"), "utf8").trim();
     if (
       actualVersion !== expectedVersion ||
@@ -191,6 +197,8 @@ export function ensureElectronRuntime() {
       );
     }
     ensureExecutable(electronPath);
+    repairPathFile(NodePath.dirname(require.resolve("electron/package.json")), platformPath);
+    process.env.ELECTRON_OVERRIDE_DIST_PATH = dist;
     return electronPath;
   }
   const electronPackageJsonPath = require.resolve("electron/package.json");

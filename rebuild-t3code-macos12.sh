@@ -11,10 +11,10 @@ if ! /sbin/mount | grep -Fq " on $BUILD_VOLUME ("; then
 fi
 export TMPDIR="${T3CODE_BUILD_TMPDIR:-$BUILD_VOLUME/workspaces/t3code/tmp}/"
 mkdir -p "$TMPDIR"
-export T3CODE_ELECTRON_DIST="${T3CODE_ELECTRON_DIST:-$BUILD_VOLUME/artifacts/electron/45.7.0/dist}"
+export T3CODE_ELECTRON_DIST="${T3CODE_ELECTRON_DIST:-$BUILD_VOLUME/artifacts/electron/45.8.2/dist}"
 # Pin the release and checksum together when upgrading our Electron.
-ELECTRON_URL="https://github.com/legacy-macos12-builds/electron/releases/download/electron-v45.7.0-macos12-x64/electron-v45.7.0-macos12-darwin-x64.zip"
-ELECTRON_SHA256="fdcce45c88209bba6fa340bfcaacb38b917da4298f966aa62c9993d977437f03"
+ELECTRON_URL="https://github.com/legacy-macos12-builds/electron/releases/download/electron-v45.8.2-macos12-x64/electron-v45.8.2-macos12-darwin-x64.zip"
+ELECTRON_SHA256="b69b777121020f313a98ab51401508dd453e9392ab07749f00a1a751480d68a8"
 if [ ! -f "$T3CODE_ELECTRON_DIST/version" ]; then
   ELECTRON_CACHE="$(dirname "$T3CODE_ELECTRON_DIST")"
   mkdir -p "$ELECTRON_CACHE"
