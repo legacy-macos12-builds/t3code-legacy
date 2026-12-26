@@ -6,6 +6,7 @@ import * as NodePath from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 vi.mock("electron", () => ({ app: { isPackaged: true, getVersion: () => "0.1.2" } }));
+import { CancellationToken } from "electron-updater";
 import { LegacyUpdater } from "./LegacyUpdater.ts";
 
 const keys = NodeCrypto.generateKeyPairSync("ed25519");
@@ -134,6 +135,35 @@ describe("legacy in-app updater", () => {
     expect(downloaded).not.toHaveBeenCalled();
     expect(await NodeFSP.readdir(directory)).toEqual(["T3.app"]);
     await expect(updater.quitAndInstall(true, true)).rejects.toThrow("No verified update");
+  });
+  it("cancels an active download and removes its staging directory", async () => {
+    const started = Promise.withResolvers<void>();
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response(signed(manifest)))
+        .mockImplementationOnce((_url: string, options: RequestInit) => {
+          const body = new ReadableStream<Uint8Array>({
+            start(controller) {
+              options.signal?.addEventListener("abort", () =>
+                controller.error(options.signal?.reason),
+              );
+              started.resolve();
+            },
+          });
+          return Promise.resolve(new Response(body));
+        }),
+    );
+    const updater = new LegacyUpdater();
+    await updater.checkForUpdates();
+    const token = new CancellationToken();
+    const download = updater.downloadUpdate(token);
+    void download.catch(() => {});
+    await started.promise;
+    token.cancel();
+    await expect(download).rejects.toThrow("cancelled");
+    expect(await NodeFSP.readdir(directory)).toEqual(["T3.app"]);
   });
   it("refuses metadata with an invalid signature and oversized downloads", async () => {
     vi.stubGlobal(

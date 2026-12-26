@@ -2,6 +2,7 @@
 // oxlint-disable effecttsgo/global-fetch -- Streaming downloads run at the native updater boundary outside Effect fibers.
 // oxlint-disable effecttsgo/global-timers -- Bound the detached helper readiness handshake before quitting Electron.
 import { app } from "electron";
+import type { CancellationToken } from "electron-updater";
 import * as NodeCrypto from "node:crypto";
 import * as NodeEvents from "node:events";
 import * as NodeFS from "node:fs";
@@ -68,7 +69,7 @@ export class LegacyUpdater extends NodeEvents.EventEmitter {
     this.emit("update-available", manifest);
   }
 
-  async downloadUpdate(): Promise<void> {
+  async downloadUpdate(token?: CancellationToken): Promise<void> {
     const manifest = this.available;
     if (!manifest) throw new Error("Check for a new release before downloading.");
     const target = NodePath.resolve(process.resourcesPath, "../..");
@@ -77,10 +78,14 @@ export class LegacyUpdater extends NodeEvents.EventEmitter {
     // Stage on the installation volume so replacement and rollback use atomic renames.
     const directory = await NodeFSP.mkdtemp(NodePath.join(NodePath.dirname(target), ".t3-update-"));
     const archive = NodePath.join(directory, manifest.artifact);
+    const cancellation = new AbortController();
+    const cancel = () => cancellation.abort(new Error("Update download cancelled."));
+    if (token?.cancelled) cancel();
+    token?.once("cancel", cancel);
     try {
       const response = await fetch(
         `https://github.com/${repository}/releases/download/${manifest.tag}/${manifest.artifact}`,
-        { signal: AbortSignal.timeout(60 * 60_000) },
+        { signal: AbortSignal.any([AbortSignal.timeout(60 * 60_000), cancellation.signal]) },
       );
       if (!response.ok || !response.body)
         throw new Error(`Download failed: HTTP ${response.status}.`);
@@ -132,11 +137,14 @@ export class LegacyUpdater extends NodeEvents.EventEmitter {
         { env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } },
       );
       if (stdout.trim() !== manifest.electron) throw new Error("Update runtime version mismatch.");
+      cancellation.signal.throwIfAborted();
       this.prepared = { directory, staged, manifest };
       this.emit("update-downloaded", manifest);
     } catch (error) {
       await NodeFSP.rm(directory, { recursive: true, force: true });
       throw error;
+    } finally {
+      token?.off("cancel", cancel);
     }
   }
 
